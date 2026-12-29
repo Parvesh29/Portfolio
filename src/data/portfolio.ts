@@ -150,7 +150,7 @@ export const skillCategories: SkillCategory[] = [
   {
     title: 'AI Development Tools',
     icon: BrainCircuit,
-    skills: ['Azure AI Foundry', 'RAG', 'Embeddings', 'Prompt engineering', 'GitHub Copilot', 'ChatGPT'],
+    skills: ['Azure AI Foundry', 'RAG', 'Embeddings', 'Prompt engineering', 'GitHub Copilot', 'ChatGPT', 'Ollama', 'AntiGravity'],
   },
 ];
 

@@ -10,6 +10,7 @@ import { Hero } from './components/sections/Hero';
 import { Projects } from './components/sections/Projects';
 import { Skills } from './components/sections/Skills';
 import { useTheme } from './hooks/useTheme';
+import { FloatingAssistant } from './components/chat/FloatingAssistant';
 
 const loadMotionFeatures = () => import('./lib/motionFeatures').then((mod) => mod.default);
 
@@ -38,6 +39,7 @@ export default function App() {
         </main>
         <Footer />
         <BackToTop />
+        <FloatingAssistant />
       </MotionConfig>
     </LazyMotion>
   );

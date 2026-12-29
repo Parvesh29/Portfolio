@@ -67,9 +67,12 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           className="group flex items-center gap-2.5 font-semibold"
           aria-label={`${profile.name}, back to top`}
         >
-          <span className="grid size-8 place-items-center rounded-lg bg-fg font-mono text-sm text-bg transition-colors group-hover:bg-accent">
-            PK
-          </span>
+          <img
+            src="/parvesh-avatar.jpeg"
+            alt=""
+            aria-hidden="true"
+            className="size-8 rounded-lg border border-border object-cover object-[center_35%]"
+          />
           <span className="hidden sm:inline">{profile.name}</span>
         </a>
 

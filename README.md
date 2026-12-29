@@ -1,6 +1,6 @@
 # Parvesh Kumar A — Portfolio
 
-Personal portfolio built with React, TypeScript, Tailwind CSS, Framer Motion and Lucide icons.
+Personal portfolio built with React, TypeScript, Tailwind CSS, Framer Motion and Lucide icons. A floating portfolio assistant uses a small FastAPI service that retrieves answers from the portfolio resume PDF.
 
 ## Run it locally
 
@@ -10,6 +10,20 @@ You need [Node.js](https://nodejs.org) 20.19 or newer.
 npm install
 npm run dev        # opens at http://localhost:5173
 ```
+
+### Run the AI assistant locally
+
+The assistant needs a backend API key. From the project root, copy `.env.example` to `.env` and add your key to `OPENAI_API_KEY`. The key stays on the backend and must not use a `VITE_` prefix. Then, in a second terminal:
+
+```bash
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+pip install -r backend/requirements.txt
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Run `npm run dev` in another terminal. Vite proxies `/api` to FastAPI. Without a configured backend and API key, the portfolio remains usable and the chat shows a short availability message. The backend uses the OpenAI-compatible Chat Completions API; change `OPENAI_MODEL` or `OPENAI_BASE_URL` in `.env` if needed.
 
 Other commands:
 
@@ -43,7 +57,7 @@ To receive messages directly:
 
 ## Deploy
 
-The site is static, so any static host works.
+The portfolio frontend is static. The chat API needs a Python host alongside it. Deploy `backend/` and `public/Parvesh_Kumar_A_Resume.pdf` together, start it with `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`, and configure `OPENAI_API_KEY` in the backend host's secret settings. Set `OPENAI_MODEL` as desired and set `CHAT_ALLOWED_ORIGINS` to the exact public portfolio origin(s), comma-separated. Set `VITE_CHAT_API_URL` to the deployed API URL (for example, `https://api.example.com/api/chat`) in the frontend build environment. The in-memory rate limiter is per process and resets when the API restarts; use the hosting platform's edge rate limiting for multi-instance deployments.
 
 - **Vercel:** import the GitHub repo. Framework preset: Vite. Build command `npm run build`, output folder `dist`.
 - **Netlify:** same build command and `dist` folder.
@@ -64,8 +78,12 @@ src/
   hooks/                   useTheme (dark/light), useActiveSection (nav highlight)
   lib/                     helpers: class names, contact form validation, lazy animation loading
   index.css                theme colours for dark and light mode
+backend/main.py            FastAPI chat endpoint and resume PDF retrieval
+backend/ai_service.py      AI provider integration, assistant voice and identity reply
 public/                    favicon and resume PDF
 ```
+
+The chat sends only the current message and a small recent history to the API. Conversations are not persisted. The backend extracts text from `public/Parvesh_Kumar_A_Resume.pdf` on each request and retrieves the most relevant resume page. Replace that PDF to update the assistant's source, or set `RESUME_PDF_PATH` in `.env` to another PDF path. Customize the assistant's voice with `ASSISTANT_TONE` and its direct introduction with `ASSISTANT_IDENTITY_RESPONSE`. The response prompt and provider integration live in `backend/ai_service.py`.
 
 ## Features
 

@@ -22,7 +22,7 @@ export function BackToTop() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
-          className="fixed right-5 bottom-5 z-40 grid size-11 place-items-center rounded-full border border-border bg-surface/90 text-muted shadow-lg backdrop-blur transition-colors hover:text-accent"
+          className="fixed right-5 bottom-24 z-40 grid size-11 place-items-center rounded-full border border-border bg-surface/90 text-muted shadow-lg backdrop-blur transition-colors hover:text-accent"
         >
           <ArrowUp className="size-5" aria-hidden="true" />
         </m.a>
