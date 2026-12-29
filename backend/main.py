@@ -13,12 +13,22 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from .ai_service import assistant_meta_response, generate_answer, scope_response
+try:
+    from .ai_service import assistant_meta_response, generate_answer, scope_response
+except ImportError:
+    # Vercel can load this module directly as ``main:app`` when backend/ is its root.
+    from ai_service import assistant_meta_response, generate_answer, scope_response
 from pypdf import PdfReader
 
-ROOT = Path(__file__).resolve().parent.parent
+BACKEND_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = BACKEND_DIR.parent
+ROOT = PROJECT_ROOT if (PROJECT_ROOT / "public").is_dir() else BACKEND_DIR
 load_dotenv(ROOT / ".env")
-DEFAULT_RESUME_PATH = Path("public") / "Parvesh_Kumar_A_Resume.pdf"
+DEFAULT_RESUME_PATH = (
+    Path("public") / "Parvesh_Kumar_A_Resume.pdf"
+    if (ROOT / "public").is_dir()
+    else Path("assets") / "Parvesh_Kumar_A_Resume.pdf"
+)
 FALLBACK = "I don't have that information in my resume at the moment."
 MAX_HISTORY = 8
 RATE_WINDOW_SECONDS = 60
@@ -52,6 +62,9 @@ def retrieve_resume(query: str) -> str:
     """Extract the current resume PDF and return the most relevant page text."""
     configured_path = Path(os.getenv("RESUME_PDF_PATH", str(DEFAULT_RESUME_PATH)))
     resume_path = configured_path if configured_path.is_absolute() else ROOT / configured_path
+    if not resume_path.is_file():
+        # Keep the resume available when backend/ is deployed as its own Vercel project.
+        resume_path = BACKEND_DIR / "assets" / "Parvesh_Kumar_A_Resume.pdf"
     if not resume_path.is_file():
         raise HTTPException(status_code=503, detail="The resume PDF source was not found by the assistant.")
     try:

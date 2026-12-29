@@ -57,7 +57,15 @@ To receive messages directly:
 
 ## Deploy
 
-The portfolio frontend is static. The chat API needs a Python host alongside it. Deploy `backend/` and `public/Parvesh_Kumar_A_Resume.pdf` together, start it with `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`, and configure `OPENAI_API_KEY` in the backend host's secret settings. Set `OPENAI_MODEL` as desired and set `CHAT_ALLOWED_ORIGINS` to the exact public portfolio origin(s), comma-separated. Set `VITE_CHAT_API_URL` to the deployed API URL (for example, `https://api.example.com/api/chat`) in the frontend build environment. The in-memory rate limiter is per process and resets when the API restarts; use the hosting platform's edge rate limiting for multi-instance deployments.
+The portfolio frontend is static and the chat API is FastAPI. For Vercel, create two projects from this repository:
+
+1. Keep the portfolio project rooted at the repository root with the Vite framework.
+2. Create a second project from the same repository, set its Root Directory to `backend`, and use the FastAPI framework. Its `main.py` exports `app` and its requirements are in `requirements.txt`.
+3. In the backend project, set `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`, and `RESUME_PDF_PATH=assets/Parvesh_Kumar_A_Resume.pdf`. Set `CHAT_ALLOWED_ORIGINS` to `https://parveshportfolio.vercel.app` (plus any other exact frontend origins you use).
+4. In the portfolio project, set `VITE_CHAT_API_URL` to `https://<your-backend-project>.vercel.app/api/chat`.
+5. Redeploy both projects after saving their environment variables.
+
+Confirm the backend is live by opening `https://<your-backend-project>.vercel.app/api/health`; it should return `{"status":"ok"}`. The backend project includes the resume under `backend/assets/` so PDF retrieval works when its root is deployed independently. The in-memory rate limiter is per process and resets when the API restarts; use the hosting platform's edge rate limiting for multi-instance deployments.
 
 - **Vercel:** import the GitHub repo. Framework preset: Vite. Build command `npm run build`, output folder `dist`.
 - **Netlify:** same build command and `dist` folder.
