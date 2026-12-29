@@ -94,7 +94,7 @@ export function FloatingAssistant() {
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-[70] sm:right-6 sm:bottom-6">
+    <div className={`fixed right-4 z-[70] sm:right-6 sm:bottom-6 ${open ? 'bottom-4' : 'bottom-20'}`}>
       {open && (
         <section
           aria-label="Parvesh"
@@ -125,9 +125,9 @@ export function FloatingAssistant() {
             </form>
         </section>
       )}
-      {!open && <div className="group relative flex justify-end">
+      {!open && <div className="group relative mr-4 flex justify-end sm:mr-0">
         <span className="pointer-events-none absolute right-full top-1/2 mr-3 -translate-y-1/2 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2 text-xs text-fg opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-within:opacity-100">Ask me anything about Parvesh</span>
-        <button onClick={() => setOpen(true)} aria-label="Open Parvesh" className="relative grid size-14 place-items-center rounded-full bg-accent text-white shadow-lg shadow-accent/30 transition hover:scale-105 hover:shadow-xl focus-visible:outline-offset-4"><MessageCircle size={24} /><Sparkles className="absolute top-2 right-2" size={12} /></button>
+        <button onClick={() => setOpen(true)} aria-label="Open Parvesh" className="relative grid size-12 place-items-center rounded-full bg-accent text-white shadow-lg shadow-accent/30 transition hover:scale-105 hover:shadow-xl focus-visible:outline-offset-4 sm:size-14"><MessageCircle size={22} /><Sparkles className="absolute top-2 right-2" size={12} /></button>
       </div>}
     </div>
   );
