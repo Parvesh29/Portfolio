@@ -1,24 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bot, LoaderCircle, MessageCircle, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { profile } from '../../data/portfolio';
 
 type Message = { role: 'user' | 'assistant'; content: string };
-type ChatResponse = { answer: string; conversation_id: string };
+type ChatResponse = { answer: string; conversation_id: string; warning?: string };
 
 const starters = [
   'Tell me about Parvesh.',
-  'What are his technical skills?',
-  'What projects has he worked on?',
-  'Tell me about his professional experience.',
-  'What is his educational background?',
+  'What are your technical skills?',
+  'What projects have you worked on?',
+  'Tell me about your professional experience.',
+  'What is your educational background?',
 ];
-const welcome = "Hi! I'm Parvesh's AI assistant. 👋\n\nCurious about his technical skills, professional experience, projects, or career journey? Feel free to ask me anything!";
+const welcome = "Hi! I'm Parvesh. 👋\n\nAsk me about my technical skills, professional experience, projects, or career journey. Feel free to ask me anything!";
 const apiUrl = import.meta.env.VITE_CHAT_API_URL || '/api/chat';
+const linkedInResumeUrl = 'http://www.linkedin.com/in/parvesh-kumar-04bbb5232';
+function allowedLink(href: string): { href: string; download?: boolean } | null {
+  if (href === profile.resumeUrl) return { href: profile.resumeUrl, download: true };
+  if (href.toLowerCase() === `mailto:${profile.email}`.toLowerCase()) return { href: `mailto:${profile.email}` };
+
+  try {
+    const target = new URL(href);
+    if (target.protocol !== 'https:' && target.protocol !== 'http:') return null;
+    const normalize = (value: string) => {
+      const url = new URL(value);
+      return `${url.hostname.replace(/^www\./, '').toLowerCase()}${url.pathname.replace(/\/$/, '')}`;
+    };
+    const knownSocials = [...profile.socials.map((social) => social.href), linkedInResumeUrl];
+    const known = knownSocials.find((socialUrl) => normalize(socialUrl) === normalize(href));
+    return known ? { href: known.startsWith('http://') ? known.replace('http://', 'https://') : known } : null;
+  } catch {
+    return null;
+  }
+}
+
+function ChatLink({ href, children }: { href: string; children: string }) {
+  const link = allowedLink(href);
+  if (!link) return <>{children}</>;
+  return <a href={link.href} download={link.download ? profile.resumeFileName : undefined} target={link.download ? undefined : '_blank'} rel={link.download ? undefined : 'noreferrer'} className="text-accent underline decoration-accent/50 underline-offset-2 hover:decoration-accent">{children}</a>;
+}
 
 function InlineFormatting({ text }: { text: string }) {
-  return <>{text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, index) => {
+  return <>{text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g).map((part, index) => {
     if (part.startsWith('**') && part.endsWith('**')) return <strong key={index} className="font-semibold">{part.slice(2, -2)}</strong>;
     if (part.startsWith('`') && part.endsWith('`')) return <code key={index} className="rounded bg-bg/70 px-1 py-0.5 font-mono text-[0.9em]">{part.slice(1, -1)}</code>;
-    return <span key={index}>{part}</span>;
+    const markdownLink = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (markdownLink) return <ChatLink key={index} href={markdownLink[2]}>{markdownLink[1]}</ChatLink>;
+    const pieces = part.split(/((?:https?:\/\/|mailto:)[^\s<>"']+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi);
+    return <span key={index}>{pieces.map((piece, pieceIndex) => {
+      const trailing = piece.match(/[.,;!?]+$/)?.[0] ?? '';
+      const candidate = trailing ? piece.slice(0, -trailing.length) : piece;
+      const href = candidate.includes('@') && !candidate.startsWith('mailto:') ? `mailto:${candidate}` : candidate;
+      return allowedLink(href) ? <span key={pieceIndex}><ChatLink href={href}>{candidate}</ChatLink>{trailing}</span> : piece;
+    })}</span>;
   })}</>;
 }
 
@@ -38,6 +72,7 @@ export function FloatingAssistant() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [contextWarning, setContextWarning] = useState('');
   const [conversationId, setConversationId] = useState<string>(() => crypto.randomUUID());
   const [messages, setMessages] = useState<Message[]>([{ role: 'assistant', content: welcome }]);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -53,6 +88,7 @@ export function FloatingAssistant() {
     if (!message || busy) return;
     const next = [...messages, { role: 'user' as const, content: message }];
     const generation = generationRef.current;
+    setContextWarning('');
     setMessages(next);
     setInput('');
     setBusy(true);
@@ -60,15 +96,22 @@ export function FloatingAssistant() {
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ conversation_id: conversationId, message, history: next.slice(-9, -1) }),
+        body: JSON.stringify({
+          conversation_id: conversationId,
+          message,
+          conversation: next.slice(0, -1).slice(-100),
+          conversation_chars: next.reduce((total, item) => total + item.content.length, 0),
+        }),
       });
       if (!response.ok) {
         const payload = (await response.json().catch(() => null)) as { detail?: string } | null;
-        throw new Error(payload?.detail || 'The assistant is unavailable right now. Please try again in a moment.');
+        const detail = typeof payload?.detail === 'string' ? payload.detail : undefined;
+        throw new Error(response.status === 422 ? 'This message or chat history is too long. Please start a fresh chat or ask a shorter question.' : detail || 'The assistant is unavailable right now. Please try again in a moment.');
       }
       const data = (await response.json()) as ChatResponse;
       if (generation !== generationRef.current) return;
       setConversationId(data.conversation_id);
+      setContextWarning(data.warning || '');
       setMessages((current) => [...current, { role: 'assistant', content: data.answer }]);
     } catch (error) {
       if (generation !== generationRef.current) return;
@@ -89,14 +132,16 @@ export function FloatingAssistant() {
     setConversationId(crypto.randomUUID());
     setMessages([{ role: 'assistant', content: welcome }]);
     setInput('');
+    setContextWarning('');
     setBusy(false);
     inputRef.current?.focus();
   }
 
   return (
-    <div className={`fixed right-4 z-[70] sm:right-6 sm:bottom-6 ${open ? 'bottom-4' : 'bottom-20'}`}>
+    <div className={`fixed right-4 z-[70] sm:right-6 ${open ? 'bottom-4 sm:bottom-6' : 'bottom-5 sm:bottom-6'}`}>
       {open && (
         <section
+          id="portfolio-chat"
           aria-label="Parvesh"
           className="mb-3 flex h-[min(39rem,calc(100dvh-7rem))] w-[min(25rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl shadow-black/25 transition-all duration-200"
         >
@@ -113,6 +158,7 @@ export function FloatingAssistant() {
               {messages.map((item, index) => <div key={`${index}-${item.role}`} className={`mb-3 flex ${item.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${item.role === 'user' ? 'rounded-br-md bg-accent text-white' : 'rounded-bl-md bg-surface-2 text-fg'}`}>{item.role === 'assistant' ? <AssistantContent content={item.content} /> : item.content}</div>
               </div>)}
+              {contextWarning && <p className="mb-3 rounded-xl border border-accent/30 bg-accent-soft px-3 py-2 text-xs text-muted" role="status">{contextWarning}</p>}
               {messages.length === 1 && <div className="mt-2 flex flex-wrap gap-2">{starters.map((question) => <button key={question} disabled={busy} onClick={() => void sendMessage(question)} className="rounded-xl border border-border px-3 py-2 text-left text-xs text-muted transition hover:border-accent/50 hover:text-fg disabled:opacity-50">{question}</button>)}</div>}
               {busy && <div className="flex items-center gap-2 text-xs text-muted"><span className="rounded-xl bg-surface-2 px-3 py-2.5"><LoaderCircle className="inline animate-spin" size={14} /> <span className="ml-1">Thinking…</span></span></div>}
             </div>
@@ -127,7 +173,10 @@ export function FloatingAssistant() {
       )}
       {!open && <div className="group relative mr-4 flex justify-end sm:mr-0">
         <span className="pointer-events-none absolute right-full top-1/2 mr-3 -translate-y-1/2 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2 text-xs text-fg opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-within:opacity-100">Ask me anything about Parvesh</span>
-        <button onClick={() => setOpen(true)} aria-label="Open Parvesh" className="relative grid size-12 place-items-center rounded-full bg-accent text-white shadow-lg shadow-accent/30 transition hover:scale-105 hover:shadow-xl focus-visible:outline-offset-4 sm:size-14"><MessageCircle size={22} /><Sparkles className="absolute top-2 right-2" size={12} /></button>
+        <button onClick={() => setOpen(true)} aria-label="Open Parvesh's assistant" aria-expanded={open} aria-controls="portfolio-chat" className="relative grid size-16 place-items-center rounded-full bg-accent text-white shadow-lg shadow-accent/30 transition hover:scale-105 hover:shadow-xl focus-visible:outline-offset-4 sm:size-[3rem]">
+          <MessageCircle size={24} strokeWidth={1.9} aria-hidden="true" />
+          <Sparkles className="absolute top-1.5 right-1.5" size={12} strokeWidth={2} aria-hidden="true" />
+        </button>
       </div>}
     </div>
   );

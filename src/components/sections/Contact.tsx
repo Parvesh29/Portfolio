@@ -7,16 +7,11 @@ import { Reveal } from '../ui/Reveal';
 import { Section } from '../ui/Section';
 import { SocialLinks } from '../ui/SocialLinks';
 
-/**
- * Set VITE_CONTACT_ENDPOINT (e.g. a Formspree form URL) in a .env file to send
- * messages straight to your inbox. Without it, the form opens the visitor's
- * email app with the message filled in.
- */
-const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined;
-
 const emptyForm: ContactForm = { name: '', email: '', subject: '', message: '' };
+const chatApiUrl = (import.meta.env.VITE_CHAT_API_URL as string | undefined) || '/api/chat';
+const contactApiUrl = chatApiUrl.replace(/\/chat\/?$/, '/contact');
 
-type Status = 'idle' | 'sending' | 'sent' | 'mailto' | 'error';
+type Status = 'idle' | 'sending' | 'sent' | 'error';
 
 const inputClasses = (hasError: boolean) =>
   cn(
@@ -71,21 +66,12 @@ export function Contact() {
       return;
     }
 
-    const subject = form.subject.trim() || `Portfolio enquiry from ${form.name.trim()}`;
-
-    if (!ENDPOINT) {
-      const body = `${form.message.trim()}\n\n— ${form.name.trim()} (${form.email.trim()})`;
-      window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      setStatus('mailto');
-      return;
-    }
-
     setStatus('sending');
     try {
-      const res = await fetch(ENDPOINT, {
+      const res = await fetch(contactApiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ ...form, subject }),
+        body: JSON.stringify({ ...form, honeypot }),
       });
       if (!res.ok) throw new Error(`Request failed: ${res.status}`);
       setStatus('sent');
@@ -215,12 +201,6 @@ export function Contact() {
                 {status === 'sent' && (
                   <p className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
                     <CheckCircle2 className="size-4" aria-hidden="true" /> Thanks, your message was sent.
-                  </p>
-                )}
-                {status === 'mailto' && (
-                  <p className="flex items-center gap-2 text-muted">
-                    <CheckCircle2 className="size-4 text-accent" aria-hidden="true" /> Your email app should open with
-                    the message ready.
                   </p>
                 )}
                 {status === 'error' && (
