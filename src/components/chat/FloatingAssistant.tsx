@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bot, LoaderCircle, MessageCircle, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { LoaderCircle, RotateCcw, Send, X } from 'lucide-react';
 import { profile } from '../../data/portfolio';
+import { FloatingRobot } from './FloatingRobot';
 
 type Message = { role: 'user' | 'assistant'; content: string };
 type ChatResponse = { answer: string; conversation_id: string; warning?: string };
@@ -146,7 +147,7 @@ export function FloatingAssistant() {
           className="mb-3 flex h-[min(39rem,calc(100dvh-7rem))] w-[min(25rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl shadow-black/25 transition-all duration-200"
         >
           <header className="flex shrink-0 items-center gap-3 border-b border-border bg-surface-2/70 px-4 py-3">
-            <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><Bot size={21} /></div>
+            <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent-soft p-1"><FloatingRobot compact /></div>
             <div className="min-w-0 flex-1">
               <h2 className="text-sm font-semibold text-fg">Parvesh</h2>
               <p className="flex items-center gap-1.5 text-xs text-muted"><span className="size-1.5 rounded-full bg-emerald-500" />Your guide to my professional journey</p>
@@ -171,11 +172,10 @@ export function FloatingAssistant() {
             </form>
         </section>
       )}
-      {!open && <div className="group relative mr-4 flex justify-end sm:mr-0">
+      {!open && <div className="group relative mr-1 flex justify-end sm:mr-0">
         <span className="pointer-events-none absolute right-full top-1/2 mr-3 -translate-y-1/2 whitespace-nowrap rounded-lg border border-border bg-surface px-3 py-2 text-xs text-fg opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-within:opacity-100">Ask me anything about Parvesh</span>
-        <button onClick={() => setOpen(true)} aria-label="Open Parvesh's assistant" aria-expanded={open} aria-controls="portfolio-chat" className="relative grid size-16 place-items-center rounded-full bg-accent text-white shadow-lg shadow-accent/30 transition hover:scale-105 hover:shadow-xl focus-visible:outline-offset-4 sm:size-[3rem]">
-          <MessageCircle size={24} strokeWidth={1.9} aria-hidden="true" />
-          <Sparkles className="absolute top-1.5 right-1.5" size={12} strokeWidth={2} aria-hidden="true" />
+        <button onClick={() => setOpen(true)} aria-label="Open Parvesh's assistant" aria-expanded={open} aria-controls="portfolio-chat" className="relative h-[86px] w-[72px] cursor-pointer rounded-full bg-transparent p-0 transition-transform duration-200 hover:scale-105 focus-visible:outline-offset-4 sm:h-[92px] sm:w-[78px]">
+          <FloatingRobot />
         </button>
       </div>}
     </div>

@@ -45,8 +45,8 @@ export function About() {
         </div>
       </div>
 
-      <Reveal className="mt-16">
-        <h3 className="mb-6 text-xl font-semibold">How I approach software</h3>
+      <Reveal className="mt-10">
+        <h3 className="mb-5 text-xl font-semibold">How I approach software</h3>
       </Reveal>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {about.principles.map(({ title, description, icon: Icon }, i) => (

@@ -105,3 +105,175 @@
     mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%);
   }
 }
+
+@keyframes robot-float-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes robot-ring-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(0.84);
+    opacity: 0.55;
+  }
+}
+
+@keyframes robot-arm-wave {
+  0% {
+    transform: rotate(0deg);
+  }
+  16% {
+    transform: rotate(118deg);
+  }
+  30% {
+    transform: rotate(92deg);
+  }
+  44% {
+    transform: rotate(122deg);
+  }
+  58% {
+    transform: rotate(92deg);
+  }
+  72% {
+    transform: rotate(120deg);
+  }
+  86% {
+    transform: rotate(96deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes robot-arm-idle-left {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes robot-arm-idle-right {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes robot-arm-happy-right {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30%,
+  70% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes robot-happy-tilt {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  20% {
+    transform: rotate(-5deg) translateY(-3px);
+  }
+  50% {
+    transform: rotate(3deg) translateY(-4px);
+  }
+  80% {
+    transform: rotate(-3deg) translateY(-2px);
+  }
+}
+
+@keyframes robot-hi-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.75);
+  }
+  15%,
+  80% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.9);
+  }
+}
+
+@keyframes robot-orb-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.25);
+  }
+}
+
+.robot-float-bob {
+  animation: robot-float-bob 3.2s ease-in-out infinite;
+}
+
+.robot-ring-pulse {
+  animation: robot-ring-pulse 3.2s ease-in-out infinite;
+}
+
+.robot-arm-wave {
+  animation: robot-arm-wave 1.8s ease-in-out both;
+}
+
+.robot-arm-idle-left {
+  animation: robot-arm-idle-left 3.2s ease-in-out infinite;
+}
+
+.robot-arm-idle-right {
+  animation: robot-arm-idle-right 3.2s ease-in-out infinite;
+}
+
+.robot-arm-happy-right {
+  animation: robot-arm-happy-right 1.8s ease-in-out both;
+}
+
+.robot-happy-tilt {
+  animation: robot-happy-tilt 1.8s ease-in-out both;
+}
+
+.robot-hi-bubble {
+  animation: robot-hi-pop 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.robot-orb-pulse {
+  animation: robot-orb-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robot-float-bob,
+  .robot-ring-pulse,
+  .robot-arm-wave,
+  .robot-arm-idle-left,
+  .robot-arm-idle-right,
+  .robot-arm-happy-right,
+  .robot-happy-tilt,
+  .robot-hi-bubble,
+  .robot-orb-pulse {
+    animation: none;
+  }
+}

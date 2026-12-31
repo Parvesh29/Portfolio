@@ -88,7 +88,7 @@ function CodeCard() {
 
 export function Hero() {
   return (
-    <section id="top" aria-label="Introduction" className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-24">
+    <section id="top" aria-label="Introduction" className="relative overflow-hidden pt-24 pb-10 sm:pt-28 sm:pb-12">
       <div className="grid-backdrop pointer-events-none absolute inset-0 -z-10" />
       <div className="pointer-events-none absolute top-24 left-1/2 -z-10 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
 
@@ -139,7 +139,7 @@ export function Hero() {
         <CodeCard />
       </div>
 
-      <div className="container-page mt-16 sm:mt-20">
+      <div className="container-page mt-10 sm:mt-12">
         <m.dl
           {...fadeUp(0.5)}
           className="grid grid-cols-2 overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4"
